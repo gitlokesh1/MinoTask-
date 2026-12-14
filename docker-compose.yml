@@ -1,0 +1,43 @@
+# Task Platform apne server par chalane ke liye.
+# Pehle .env bana kar asal mulya bharein (gupt mulya yahan kabhi nahi), phir:
+#   docker compose up -d --build
+# Public page: http://<server>:8080/  (admin panel sirf gupt raaste par)
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      DATABASE_URL: postgres://${POSTGRES_USER:-taskplatform}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env me zaroori hai}@db:5432/${POSTGRES_DB:-taskplatform}?sslmode=disable
+      ADMIN_PATH: ${ADMIN_PATH:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      WAPIX_BASE_URL: ${WAPIX_BASE_URL:-}
+      WAPIX_API_KEY: ${WAPIX_API_KEY:-}
+      WAPIX_WEBHOOK_SECRET: ${WAPIX_WEBHOOK_SECRET:-}
+      WEB_DIR: /app/web/dist
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-taskplatform}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env me zaroori hai}
+      POSTGRES_DB: ${POSTGRES_DB:-taskplatform}
+    volumes:
+      - taskplatform-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-taskplatform} -d ${POSTGRES_DB:-taskplatform}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  taskplatform-db:

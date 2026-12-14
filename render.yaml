@@ -1,0 +1,54 @@
+# MinoTask — Render Blueprint
+# Render dashboard: New > Blueprint > gitlokesh1/MinoTask- repo chunein,
+# Render ye file padhkar database + web service khud bana dega.
+#
+# Dhyaan dein (free plan ki seema):
+# - Free web service 15 minute khaali rehne par so jaata hai.
+# - Free PostgreSQL 30 din me khatm ho jaata hai; uske baad paid plan
+#   ya naya database lagega.
+# - Gupt ank (admin raasta, password, WapiX key) is file me nahi hain —
+#   Render dashboard me service ke Environment hisse me haath se bharein.
+
+databases:
+  - name: minotask-db
+    plan: free
+    region: singapore
+    databaseName: minotask
+    user: minotask
+
+services:
+  - type: web
+    name: minotask
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      # Database ka pata Render khud jod dega.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: minotask-db
+          property: connectionString
+      # WapiX gateway ka pata.
+      - key: WAPIX_BASE_URL
+        value: https://wapix.onrender.com
+      # Admin panel ka gupt raasta (ek hissa, jaise /<gupt-shabd>).
+      # Na bharein to admin panel band (404) rahega.
+      - key: ADMIN_PATH
+        sync: false
+      # Admin login email.
+      - key: ADMIN_EMAIL
+        sync: false
+      # Admin login password (boot par hash hokar sirf yaad me rehta hai).
+      - key: ADMIN_PASSWORD
+        sync: false
+      # WapiX dashboard se bani API key (platform khate ki).
+      - key: WAPIX_API_KEY
+        sync: false
+      # Webhook dastakhat ka secret — WapiX taraf webhook lagate samay
+      # wahi shabd wahan bhi bharna hoga.
+      - key: WAPIX_WEBHOOK_SECRET
+        sync: false
+      # PORT Render deta hai, server usi par sunta hai.

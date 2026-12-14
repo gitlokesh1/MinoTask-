@@ -1,0 +1,5 @@
+.env
+*.log
+/taskplatform
+web/dist/
+web/node_modules/
